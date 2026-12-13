@@ -1,5 +1,7 @@
 # Connecting a custom domain
 
+**Live:** https://minalstyleai.neetpaths.com (attached automatically by the deploy workflow — input `domain`, script `scripts/cf-domain.mjs`; token needs Zone Read + DNS Edit + Workers Scripts Edit).
+
 > Buying a domain costs money — needs your approval. You already run `neetpaths.com`; a subdomain like `style.neetpaths.com` costs nothing extra if that zone is on Cloudflare.
 
 ## Option A — subdomain of an existing Cloudflare zone (no extra cost)
