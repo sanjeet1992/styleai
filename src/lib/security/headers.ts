@@ -3,7 +3,9 @@ export function securityHeaders(): { key: string; value: string }[] {
   const csp = [
     "default-src 'self'",
     // Next/React hydration emits inline scripts; Turnstile loads from challenges.cloudflare.com.
-    "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+    // 'wasm-unsafe-eval' lets the self-hosted MediaPipe WASM (live AR) compile; it does not allow JS eval.
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com",
+    "worker-src 'self' blob:",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com data:",
     "img-src 'self' data: blob:",

@@ -6,21 +6,21 @@ import { PageIntro } from "@/components/site/demo-notice";
 import { CameraTryOn } from "@/components/tryon/camera-tryon";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Camera try-on", description: "Frame yourself with your camera and try a piece on from a snapshot.", alternates: { canonical: "/try-on/live" } };
+export const metadata: Metadata = { title: "Live AR try-on", description: "Real-time AR try-on: your camera detects your body and fits the piece to you, on-device.", alternates: { canonical: "/try-on/live" } };
 
 export default async function LiveTryOnPage() {
-  const [user, products] = await Promise.all([currentUser(), pickerProducts(db(), { tryOnOnly: true, limit: 40 })]);
+  const [user, products] = await Promise.all([currentUser(), pickerProducts(db(), { tryOnOnly: true, arOnly: true, limit: 60 })]);
   return (
     <>
       <PageIntro
-        title="Camera try-on"
+        title="Live AR try-on"
         aside={
           <Link href="/try-on" className="btn btn-ghost">
             Upload a photo instead
           </Link>
         }
       >
-        Turn on your camera, line yourself up with the guide, and take a snapshot. Only that one frame is uploaded.
+        Stand in front of your camera — we detect your body and put the piece on you in real time. Everything runs on your device.
       </PageIntro>
       <div className="page">
         <CameraTryOn products={products} loggedIn={!!user} providerIsDemo={providerStatus().isDemo} />

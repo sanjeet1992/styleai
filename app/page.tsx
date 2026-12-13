@@ -144,14 +144,14 @@ export default async function HomePage() {
               See it on you before you buy.
             </h2>
             <p className="mt-5 max-w-md text-chalk/80">
-              Upload one photo, pick a piece, and get a try-on image. Your photo stays private, is deleted automatically after 24 hours by default, and you can delete it any time.
+              Stand in front of your camera and the piece appears on you in real time, fitted to your shoulders and hips. Or upload one photo for a try-on image — private, and deleted automatically after 24 hours.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/try-on" className="btn btn-accent">
                 Try on with a photo
               </Link>
               <Link href="/try-on/live" className="btn border border-white/40 text-chalk hover:bg-white/10">
-                <CameraIcon /> Use your camera
+                <CameraIcon /> Live AR try-on
               </Link>
             </div>
           </div>

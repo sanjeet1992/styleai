@@ -46,3 +46,12 @@ declare module "next/server" {
   }
   export const NextResponse: { redirect(url: URL | string, status?: number): Response; next(): Response };
 }
+declare module "@mediapipe/tasks-vision" {
+  export interface NormalizedLandmark { x: number; y: number; z: number; visibility?: number }
+  export const FilesetResolver: { forVisionTasks(basePath: string): Promise<unknown> };
+  export class PoseLandmarker {
+    static createFromOptions(fileset: unknown, options: Record<string, unknown>): Promise<PoseLandmarker>;
+    detectForVideo(video: HTMLVideoElement, timestampMs: number): { landmarks: NormalizedLandmark[][] };
+    close(): void;
+  }
+}

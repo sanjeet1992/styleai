@@ -18,3 +18,5 @@ next-env.d.ts
 sandbox/out/
 .cloudflare/
 .bootstrap.json
+public/mediapipe/
+public/models/
