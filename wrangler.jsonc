@@ -1,0 +1,52 @@
+// Cloudflare resources for the StyleAI web app (Next.js via vinext on Workers).
+// NOTE: `npx vinext init --platform=cloudflare` generates the vinext-specific
+// deploy config (cloudflare.config.ts). Keep the binding NAMES below identical
+// there. This file is also used by `wrangler d1 migrations ...` commands.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "styleai-web",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "styleai-db",
+      // Replace after: npx wrangler d1 create styleai-db
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "r2_buckets": [
+    // Public-ish catalogue media (served through /media/* route, not a public bucket URL)
+    { "binding": "MEDIA", "bucket_name": "styleai-media" },
+    // PRIVATE user uploads + try-on results. Never enable public access on this bucket.
+    { "binding": "PRIVATE_UPLOADS", "bucket_name": "styleai-private" }
+  ],
+
+  // Optional: async try-on processing. If absent, the app processes demo jobs inline.
+  "queues": {
+    "producers": [{ "binding": "TRYON_QUEUE", "queue": "styleai-tryon" }]
+  },
+
+  // Optional: Workers AI for stylist explanations (billed per neuron beyond free allocation).
+  "ai": { "binding": "AI" },
+
+  // Workers rate limiting binding (per-location counters).
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }
+  ],
+
+  "vars": {
+    "APP_ENV": "development",
+    "APP_URL": "http://localhost:5173",
+    "TRYON_PROVIDER": "mock",
+    "STYLIST_PROVIDER": "rules",
+    "PHOTO_RETENTION_HOURS": "24",
+    "TURNSTILE_SITE_KEY": ""
+  }
+  // Secrets (set with `wrangler secret put NAME`, never commit):
+  //   SESSION_SECRET, IP_HASH_SALT, TURNSTILE_SECRET_KEY, TRYON_API_KEY, TRYON_API_URL
+}

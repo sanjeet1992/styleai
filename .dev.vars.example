@@ -1,0 +1,19 @@
+# Copy to .dev.vars for local Workers development. NEVER commit .dev.vars.
+# Production values go in: npx wrangler secret put <NAME>
+
+# 32+ random bytes, e.g. `openssl rand -hex 32`
+SESSION_SECRET=replace-with-random-hex
+# Salt for hashing IPs in click logs / audit logs (privacy)
+IP_HASH_SALT=replace-with-random-hex
+
+# Cloudflare Turnstile (optional locally; required in production)
+# Test keys from Cloudflare docs always pass: site 1x00000000000000000000AA / secret 1x0000000000000000000000000000000AA
+TURNSTILE_SECRET_KEY=
+
+# Virtual try-on provider. Leave TRYON_PROVIDER=mock until you sign a provider contract.
+# TRYON_PROVIDER=http
+TRYON_API_URL=
+TRYON_API_KEY=
+
+# Bootstrap admin: the first user who registers with this email becomes admin.
+ADMIN_BOOTSTRAP_EMAIL=

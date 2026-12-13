@@ -1,0 +1,22 @@
+// Background worker: try-on queue consumer + hourly retention cron.
+// Deploy: npm run worker:tryon:deploy   (requires the same D1 + R2 as the web app)
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "styleai-tryon-worker",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "styleai-db", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
+  "r2_buckets": [{ "binding": "PRIVATE_UPLOADS", "bucket_name": "styleai-private" }],
+  "queues": {
+    "consumers": [
+      { "queue": "styleai-tryon", "max_batch_size": 5, "max_batch_timeout": 5, "max_retries": 3, "dead_letter_queue": "styleai-tryon-dlq" }
+    ]
+  },
+  "triggers": { "crons": ["17 * * * *"] },
+  "vars": { "APP_ENV": "production", "APP_URL": "https://styleai.example", "TRYON_PROVIDER": "mock", "PHOTO_RETENTION_HOURS": "24" }
+  // Secrets: TRYON_API_URL, TRYON_API_KEY (only when TRYON_PROVIDER=http)
+}

@@ -1,0 +1,52 @@
+{
+  "name": "styleai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "StyleAI — AI-powered fashion discovery & virtual try-on (affiliate platform) on Cloudflare Workers",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "dev:next": "next dev",
+    "build": "vite build",
+    "start": "vinext start",
+    "deploy": "npm run build && npx @vinext/cloudflare deploy",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test --import tsx --test-reporter=spec \"tests/**/*.test.ts\"",
+    "db:migrate:local": "wrangler d1 migrations apply styleai-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply styleai-db --remote",
+    "db:seed:local": "wrangler d1 execute styleai-db --local --file seed/demo.sql",
+    "seed:generate": "tsx scripts/generate-seed.ts",
+    "worker:tryon:dev": "wrangler dev -c workers/tryon-worker/wrangler.jsonc",
+    "worker:tryon:deploy": "wrangler deploy -c workers/tryon-worker/wrangler.jsonc",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "next": "^16.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.0.0",
+    "@cloudflare/workers-types": "^4.20261201.0",
+    "@tailwindcss/postcss": "^4.3.0",
+    "@tailwindcss/vite": "^4.3.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "eslint": "^9.20.0",
+    "eslint-config-next": "^16.1.0",
+    "react-server-dom-webpack": "^19.3.1",
+    "tailwindcss": "^4.3.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vinext": "^1.0.0",
+    "vite": "^8.0.0",
+    "wrangler": "^4.50.0"
+  }
+}
