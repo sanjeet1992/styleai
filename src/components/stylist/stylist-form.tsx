@@ -5,6 +5,7 @@ import { useState } from "react";
 import { api } from "@/lib/api-client";
 import { formatPaise } from "@/lib/format";
 import { OCCASIONS } from "@/lib/site";
+import { img } from "@/lib/images";
 
 interface Outfit {
   title: string;
@@ -151,7 +152,7 @@ export function StylistForm({ brands, images, loggedIn, slugs }: { brands: { slu
                   {o.items.map((i) => (
                     <li key={i.productId}>
                       <Link href={`/products/${slugs[i.productId] ?? ""}`} className="block">
-                        <div className="aspect-[4/5] overflow-hidden rounded bg-mist">{images[i.productId] && <img src={images[i.productId]!} alt="" className="size-full object-cover" loading="lazy" />}</div>
+                        <div className="aspect-[4/5] overflow-hidden rounded bg-mist">{images[i.productId] && <img src={img(images[i.productId])} alt="" className="size-full object-cover" loading="lazy" />}</div>
                         <p className="mt-2 text-sm leading-tight">{i.name}</p>
                         <p className="text-xs text-ink-soft">
                           {i.brand}, {formatPaise(i.price_paise)}

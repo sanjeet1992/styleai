@@ -5,6 +5,7 @@
  * Shares business logic with the web app via src/server.
  */
 import { processTryOnJob, purgeExpiredMedia } from "../../src/server/tryon";
+import { runDueFeeds } from "../../src/server/feeds";
 import { logError } from "../../src/server/audit";
 import type { AppContext, AppEnv, TryOnQueueMessage } from "../../src/server/types";
 
@@ -41,6 +42,8 @@ export default {
     try {
       const removed = await purgeExpiredMedia(ctx);
       console.log(`[retention] removed ${removed} expired private objects`);
+      const feed = await runDueFeeds(ctx);
+      if (feed) console.log(`[feeds] imported feed ${feed}`);
     } catch (e) {
       await logError(ctx, "retention-cron", e);
     }

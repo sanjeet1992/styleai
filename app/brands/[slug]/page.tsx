@@ -20,11 +20,16 @@ export default async function BrandPage({ params, searchParams }: Props) {
   const data = await loadCatalog(parseQuery(await searchParams, { brand: slug }));
   return (
     <>
-      <PageIntro title={brand.name} aside={brand.is_demo ? <span className="demo-tag">Demo brand</span> : undefined}>
-        {brand.description}
+      <PageIntro title={brand.name} aside={brand.is_demo ? <span className="demo-tag">Demo brand</span> : brand.origin ? <span className="demo-tag">{brand.origin}</span> : undefined}>
+        {brand.segment ?? brand.description}
       </PageIntro>
       <div className="page">
-        <CatalogView basePath={`/brands/${slug}`} data={data} hide={["brand"]} />
+        <CatalogView
+          basePath={`/brands/${slug}`}
+          data={data}
+          hide={["brand"]}
+          emptyText={brand.product_count === 0 ? `${brand.name} products will appear here once an authorised retailer feed for this brand is connected. We don’t copy photos or prices from brand websites.` : undefined}
+        />
       </div>
     </>
   );

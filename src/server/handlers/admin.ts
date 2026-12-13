@@ -5,6 +5,7 @@ import { audit } from "../audit";
 import { affiliateReport, isAllowedDestination } from "../affiliate";
 import { getResource, resourceSchema, type AdminResource } from "../admin-resources";
 import { importProductsCsv } from "../importer";
+import { runFeed } from "../feeds";
 import { parseChart } from "@/lib/size-engine";
 import type { AppContext } from "../types";
 import type { Handler } from "../route";
@@ -193,5 +194,13 @@ export const importCsv: Handler = async (req, ctx) => {
     .bind(file.name.slice(0, 120), result.total, result.ok, result.failed, JSON.stringify(result.errors.slice(0, 200)), admin.id)
     .run();
   await audit(req, ctx, admin.id, "products.import", "products", null, { ok: result.ok, failed: result.failed });
+  return json(result);
+};
+
+export const runFeedNow: Handler = async (req, ctx, params) => {
+  assertSameOrigin(req, ctx.env.APP_URL);
+  const admin = await requireAdmin(req, ctx, "admin");
+  const result = await runFeed(ctx, Number(params.id));
+  await audit(req, ctx, admin.id, "feeds.run", "feed_sources", params.id ?? null, { ok: result.ok, failed: result.failed });
   return json(result);
 };

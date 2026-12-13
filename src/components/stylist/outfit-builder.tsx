@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { api } from "@/lib/api-client";
 import { formatPaise } from "@/lib/format";
 import { TrashIcon } from "../icons";
+import { img } from "@/lib/images";
 
 export interface BuilderItem {
   id: number;
@@ -80,7 +81,7 @@ export function OutfitBuilder({ items, loggedIn, saved }: { items: BuilderItem[]
                   onClick={() => setPicked((p) => ({ ...p, [activeSlot]: p[activeSlot] === i.id ? 0 : i.id }))}
                   className={`block w-full rounded-md border-2 p-1 text-left ${picked[activeSlot] === i.id ? "border-ink" : "border-transparent hover:border-ink/20"}`}
                 >
-                  <div className="aspect-[4/5] overflow-hidden rounded bg-mist">{i.image_src && <img src={i.image_src} alt="" className="size-full object-cover" loading="lazy" />}</div>
+                  <div className="aspect-[4/5] overflow-hidden rounded bg-mist">{i.image_src && <img src={img(i.image_src)} alt="" className="size-full object-cover" loading="lazy" />}</div>
                   <span className="mt-2 block text-sm leading-tight">{i.name}</span>
                   <span className="block text-xs text-ink-soft">
                     {i.brand_name}
@@ -101,7 +102,7 @@ export function OutfitBuilder({ items, loggedIn, saved }: { items: BuilderItem[]
             <ul className="grid gap-3">
               {chosen.map((c) => (
                 <li key={c.id} className="flex items-center gap-3">
-                  <div className="size-14 shrink-0 overflow-hidden rounded bg-mist">{c.image_src && <img src={c.image_src} alt="" className="size-full object-cover" />}</div>
+                  <div className="size-14 shrink-0 overflow-hidden rounded bg-mist">{c.image_src && <img src={img(c.image_src)} alt="" className="size-full object-cover" />}</div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm">{c.name}</p>
                     <p className="text-xs text-ink-soft">{SLOTS.find(([s]) => s === c.slot)?.[1]}</p>
@@ -168,7 +169,7 @@ export function OutfitBuilder({ items, loggedIn, saved }: { items: BuilderItem[]
                   <div className="flex gap-2">
                     {o.items.map((it) => (
                       <Link key={it.slug} href={`/products/${it.slug}`} className="w-20 overflow-hidden rounded bg-mist" title={it.name}>
-                        {it.image_src && <img src={it.image_src} alt={it.name} className="aspect-[4/5] size-full object-cover" loading="lazy" />}
+                        {it.image_src && <img src={img(it.image_src)} alt={it.name} className="aspect-[4/5] size-full object-cover" loading="lazy" />}
                       </Link>
                     ))}
                   </div>

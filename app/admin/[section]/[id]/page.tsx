@@ -4,7 +4,7 @@ import { adminGet } from "@/server/handlers/admin";
 import { appContext } from "@/server/runtime";
 import { currentUser, db } from "@/server/session";
 import { refOptions, resourceForPage } from "@/server/admin-page";
-import { AdminForm, DeleteRecord, RoleForm } from "@/components/admin/admin-forms";
+import { AdminForm, DeleteRecord, RoleForm, RunFeedButton } from "@/components/admin/admin-forms";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +36,7 @@ export default async function AdminEdit({ params }: { params: Promise<{ section:
         </blockquote>
       )}
       <AdminForm resourceKey={r.key} fields={r.fields} refs={refs} initial={row} recordId={id} />
+      {r.key === "feeds" && me?.role === "admin" && <RunFeedButton feedId={id} />}
       {currentRole !== null && me?.role === "admin" && me.id !== id && <RoleForm userId={id} current={currentRole} />}
       {me?.role === "admin" && r.key !== "users" && <DeleteRecord resourceKey={r.key} recordId={id} />}
     </div>

@@ -12,6 +12,7 @@ import { WishlistButton } from "@/components/forms/wishlist-button";
 import { SizeTool } from "@/components/forms/size-tool";
 import { DemoNotice } from "@/components/site/demo-notice";
 import { CameraIcon, ExternalIcon } from "@/components/icons";
+import { img as toUrl } from "@/lib/images";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -85,7 +86,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="grid grid-cols-2 gap-2">
           {p.images.map((img, i) => (
             <div key={img.src} className={`overflow-hidden rounded-[var(--radius-img)] bg-mist ${i === 0 ? "col-span-2" : ""}`}>
-              <img src={img.src} alt={img.alt} width={800} height={1000} loading={i === 0 ? "eager" : "lazy"} className="aspect-[4/5] size-full object-cover" />
+              <img src={toUrl(img.src)} alt={img.alt} width={800} height={1000} loading={i === 0 ? "eager" : "lazy"} className="aspect-[4/5] size-full object-cover" />
             </div>
           ))}
         </div>

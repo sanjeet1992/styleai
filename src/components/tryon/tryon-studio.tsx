@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api-client";
 import { DownloadIcon, ShieldIcon, TrashIcon, UploadIcon } from "../icons";
+import { img } from "@/lib/images";
 
 export interface PickerProduct {
   id: number;
@@ -23,7 +24,7 @@ export function ProductPicker({ products, value, onChange }: { products: PickerP
         {products.map((p) => (
           <label key={p.id} className={`relative w-28 shrink-0 cursor-pointer rounded-md border-2 p-1 ${value === p.id ? "border-ink" : "border-transparent"}`}>
             <input type="radio" name="product" value={p.id} checked={value === p.id} onChange={() => onChange(p.id)} className="sr-only" />
-            <div className="aspect-[4/5] overflow-hidden rounded bg-mist">{p.image_src && <img src={p.image_src} alt="" className="size-full object-cover" loading="lazy" />}</div>
+            <div className="aspect-[4/5] overflow-hidden rounded bg-mist">{p.image_src && <img src={img(p.image_src)} alt="" className="size-full object-cover" loading="lazy" />}</div>
             <span className="mt-1 line-clamp-2 block text-xs leading-tight">{p.name}</span>
           </label>
         ))}

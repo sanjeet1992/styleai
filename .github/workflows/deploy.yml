@@ -8,6 +8,10 @@ on:
         description: "Load the labelled demo catalogue if the products table is empty"
         type: boolean
         default: true
+      refresh_demo:
+        description: "Replace demo rows (is_demo=1) with the latest demo seed — real data untouched"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,6 +38,11 @@ jobs:
         run: node scripts/cf-bootstrap.mjs
       - name: Apply D1 migrations
         run: npm run db:migrate:remote
+      - name: Update real brand directory (idempotent)
+        run: npx wrangler d1 execute styleai-db --remote -c wrangler.d1.jsonc --file seed/brands-india.sql
+      - name: Refresh demo rows
+        if: ${{ inputs.refresh_demo }}
+        run: npx wrangler d1 execute styleai-db --remote -c wrangler.d1.jsonc --file seed/demo.sql
       - name: Load demo catalogue (only when empty)
         if: ${{ inputs.seed_demo }}
         run: |

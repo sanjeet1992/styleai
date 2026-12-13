@@ -22,7 +22,7 @@ export async function loadCatalog(query: ProductQuery) {
 export type CatalogData = Awaited<ReturnType<typeof loadCatalog>>;
 
 /** Shared listing used by Explore, Men, Women, Unisex, Brand pages and /products. Data is loaded by the page. */
-export function CatalogView({ basePath, data, hide }: { basePath: string; data: CatalogData; hide?: ("gender" | "brand")[] }) {
+export function CatalogView({ basePath, data, hide, emptyText }: { basePath: string; data: CatalogData; hide?: ("gender" | "brand")[]; emptyText?: string }) {
   const { query, result, categories, brands, facets } = data;
   const pages = Math.max(1, Math.ceil(result.total / result.pageSize));
   const hasDemo = result.items.some((p) => p.is_demo === 1);
@@ -60,7 +60,7 @@ export function CatalogView({ basePath, data, hide }: { basePath: string; data: 
           )}
         </div>
         {hasDemo && <DemoNotice />}
-        <ProductGrid items={result.items} />
+        <ProductGrid items={result.items} emptyText={emptyText} />
         {pages > 1 && (
           <nav aria-label="Pagination" className="flex items-center justify-center gap-3 pt-4">
             {result.page > 1 ? (

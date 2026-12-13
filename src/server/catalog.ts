@@ -160,15 +160,17 @@ export interface BrandRow {
   country: string | null;
   is_featured: number;
   is_demo: number;
+  segment: string | null;
+  origin: string | null;
   product_count: number;
 }
 
 export async function listBrands(db: Db, opts: { featuredOnly?: boolean } = {}): Promise<BrandRow[]> {
   const rows = await db
     .prepare(
-      `SELECT b.id, b.slug, b.name, b.description, b.country, b.is_featured, b.is_demo,
+      `SELECT b.id, b.slug, b.name, b.description, b.country, b.is_featured, b.is_demo, b.segment, b.origin,
               (SELECT COUNT(*) FROM products p WHERE p.brand_id = b.id AND p.is_active = 1) AS product_count
-         FROM brands b ${opts.featuredOnly ? "WHERE b.is_featured = 1" : ""} ORDER BY b.name`,
+         FROM brands b ${opts.featuredOnly ? "WHERE b.is_featured = 1" : ""} ORDER BY b.name COLLATE NOCASE`,
     )
     .all<BrandRow>();
   return rows.results;
@@ -177,7 +179,7 @@ export async function listBrands(db: Db, opts: { featuredOnly?: boolean } = {}):
 export async function getBrand(db: Db, slug: string): Promise<BrandRow | null> {
   return db
     .prepare(
-      `SELECT b.id, b.slug, b.name, b.description, b.country, b.is_featured, b.is_demo,
+      `SELECT b.id, b.slug, b.name, b.description, b.country, b.is_featured, b.is_demo, b.segment, b.origin,
               (SELECT COUNT(*) FROM products p WHERE p.brand_id = b.id AND p.is_active = 1) AS product_count
          FROM brands b WHERE b.slug = ?`,
     )

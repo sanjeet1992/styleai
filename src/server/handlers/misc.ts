@@ -1,7 +1,7 @@
 import { ApiError, assertSameOrigin, json, parseBody } from "../http";
 import { getUser } from "../auth";
 import { rateLimit, verifyTurnstile } from "../guards";
-import { resolveAffiliateClick } from "../affiliate";
+import { isAllowedDestination, resolveAffiliateClick } from "../affiliate";
 import { contactSchema, newsletterSchema } from "../validation";
 import type { Handler } from "../route";
 
@@ -47,5 +47,28 @@ export const mediaRoute: Handler = async (_req, ctx, params) => {
   if (!obj) throw new ApiError(404, "not_found", "Not found.");
   return new Response((obj.body ?? (await obj.arrayBuffer())) as BodyInit, {
     headers: { "content-type": obj.httpMetadata?.contentType ?? "application/octet-stream", "cache-control": "public, max-age=86400, immutable", "x-content-type-options": "nosniff" },
+  });
+};
+
+let hostCache: { at: number; hosts: string } | null = null;
+/**
+ * GET /img?u=<https url> — shows feed-authorised product photos from allow-listed retailer image hosts.
+ * Same-origin (CSP stays 'self'), cached at Cloudflare's edge for a day, never an open proxy.
+ */
+export const imageProxy: Handler = async (req, ctx) => {
+  const raw = req.url.split("?u=")[1];
+  const target = raw ? decodeURIComponent(raw) : "";
+  if (!hostCache || Date.now() - hostCache.at > 300_000) {
+    const rows = await ctx.env.DB.prepare("SELECT image_domains, allowed_domains FROM retailers WHERE is_active = 1").all<{ image_domains: string; allowed_domains: string }>();
+    hostCache = { at: Date.now(), hosts: rows.results.map((r) => `${r.image_domains},${r.allowed_domains}`).join(",") };
+  }
+  if (!isAllowedDestination(target, hostCache.hosts)) throw new ApiError(404, "not_found", "Image not available.");
+  const upstream = await fetch(target, { headers: { accept: "image/avif,image/webp,image/*" }, cf: { cacheTtl: 86_400, cacheEverything: true } } as RequestInit);
+  const type = upstream.headers.get("content-type") ?? "";
+  if (!upstream.ok || !type.startsWith("image/") || type.includes("svg") || Number(upstream.headers.get("content-length") ?? 0) > 8 * 1024 * 1024) {
+    throw new ApiError(404, "not_found", "Image not available.");
+  }
+  return new Response(upstream.body, {
+    headers: { "content-type": type, "cache-control": "public, max-age=86400, stale-while-revalidate=604800", "x-content-type-options": "nosniff" },
   });
 };

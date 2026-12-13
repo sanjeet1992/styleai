@@ -9,6 +9,7 @@ import { DemoNotice } from "@/components/site/demo-notice";
 import { CameraIcon, SearchIcon, SparkIcon, TapeIcon } from "@/components/icons";
 import { BUDGETS, OCCASIONS } from "@/lib/site";
 import { formatPaise } from "@/lib/format";
+import { img } from "@/lib/images";
 
 export const dynamic = "force-dynamic";
 
@@ -52,7 +53,7 @@ export default async function HomePage() {
           {heroItem && (
             <Link href={`/products/${heroItem.slug}`} className="relative mx-auto w-full max-w-sm md:mr-0">
               <div className="aspect-[4/5] overflow-hidden rounded-[var(--radius-img)] bg-mist">
-                {heroItem.image_src && <img src={heroItem.image_src} alt={heroItem.image_alt ?? heroItem.name} width={400} height={500} className="size-full object-cover" />}
+                {heroItem.image_src && <img src={img(heroItem.image_src)} alt={heroItem.image_alt ?? heroItem.name} width={400} height={500} className="size-full object-cover" />}
               </div>
               <div className="absolute -bottom-6 left-3 w-60 rotate-[-3deg] rounded-sm bg-chalk p-4 shadow-[0_12px_30px_-12px_rgba(28,36,82,0.45)] sm:-left-10">
                 <p className="text-xs text-ink-soft">Size suggestion for {heroItem.name}</p>
@@ -187,7 +188,7 @@ export default async function HomePage() {
                   const p = outfitCards.find((x) => x.id === it.productId);
                   return (
                     <div key={it.productId} className="aspect-[4/5] overflow-hidden rounded-[var(--radius-img)] bg-mist">
-                      {p?.image_src && <img src={p.image_src} alt={it.name} loading="lazy" className="size-full object-cover" />}
+                      {p?.image_src && <img src={img(p.image_src)} alt={it.name} loading="lazy" className="size-full object-cover" />}
                     </div>
                   );
                 })}
@@ -233,11 +234,11 @@ export default async function HomePage() {
       <section aria-labelledby="brands" className="page mt-24">
         <SectionHead id="brands" title="Popular brands" href="/brands" link="All brands" />
         <ul className="grid border-t border-ink/15 sm:grid-cols-2 lg:grid-cols-3">
-          {brands.slice(0, 6).map((b) => (
+          {[...brands].sort((a, b) => b.is_featured - a.is_featured || a.is_demo - b.is_demo || b.product_count - a.product_count).slice(0, 9).map((b) => (
             <li key={b.id} className="border-b border-ink/15">
               <Link href={`/brands/${b.slug}`} className="flex items-baseline justify-between gap-4 py-5 pr-4 hover:text-ink-soft">
                 <span className="font-display text-3xl">{b.name}</span>
-                <span className="text-sm text-ink-soft">{b.product_count} pieces</span>
+                <span className="text-right text-sm text-ink-soft">{b.product_count > 0 ? `${b.product_count} pieces` : b.segment}</span>
               </Link>
             </li>
           ))}

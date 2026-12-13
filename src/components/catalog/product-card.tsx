@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ProductCard as Card } from "@/server/catalog";
 import { Price } from "./price";
+import { img } from "@/lib/images";
 
 export function ProductCard({ p, priority = false }: { p: Card; priority?: boolean }) {
   return (
@@ -9,7 +10,7 @@ export function ProductCard({ p, priority = false }: { p: Card; priority?: boole
         <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-img)] bg-mist">
           {p.image_src ? (
             <img
-              src={p.image_src}
+              src={img(p.image_src)}
               alt={p.image_alt ?? p.name}
               loading={priority ? "eager" : "lazy"}
               decoding="async"

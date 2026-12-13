@@ -196,3 +196,37 @@ export function ImportForm() {
     </form>
   );
 }
+
+export function RunFeedButton({ feedId }: { feedId: string }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string; errors?: { row: number; message: string }[] } | null>(null);
+  return (
+    <div className="grid gap-3 border-t border-ink/15 pt-6">
+      <h2 className="text-2xl">Import now</h2>
+      <p className="text-sm text-ink-soft">Downloads the feed and imports up to “Max rows”. Existing products with the same slug are updated.</p>
+      <button
+        type="button"
+        className="btn btn-primary justify-self-start"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          const res = await api<{ total: number; ok: number; failed: number; errors: { row: number; message: string }[] }>(`/api/admin/feeds/${feedId}/run`, { method: "POST" });
+          setBusy(false);
+          setResult(res.ok ? { ok: true, text: `${res.data!.ok} of ${res.data!.total} rows imported, ${res.data!.failed} failed.`, errors: res.data!.errors } : { ok: false, text: res.error!.message });
+          router.refresh();
+        }}
+      >
+        {busy ? "Importing…" : "Run now"}
+      </button>
+      {result && <FormStatus error={result.ok ? null : result.text} success={result.ok ? result.text : null} />}
+      {result?.errors && result.errors.length > 0 && (
+        <ul className="grid max-h-48 gap-1 overflow-y-auto text-sm text-madder">
+          {result.errors.slice(0, 50).map((e) => (
+            <li key={`${e.row}-${e.message}`}>{e.row ? `Row ${e.row}: ` : ""}{e.message}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

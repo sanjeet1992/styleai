@@ -81,8 +81,11 @@ export class MemoryBlobStore implements BlobStore {
 
 export function makeEnv(opts: { seed?: boolean; overrides?: Partial<AppEnv> } = {}): AppEnv & { DB: TestDb; PRIVATE_UPLOADS: MemoryBlobStore; MEDIA: MemoryBlobStore } {
   const db = new TestDb();
-  db.raw.exec(readFileSync(new URL("../../migrations/0001_init.sql", import.meta.url), "utf8"));
-  if (opts.seed !== false) db.raw.exec(readFileSync(new URL("../../seed/demo.sql", import.meta.url), "utf8"));
+  for (const m of ["0001_init.sql", "0002_brands_feeds_ar.sql"]) db.raw.exec(readFileSync(new URL(`../../migrations/${m}`, import.meta.url), "utf8"));
+  if (opts.seed !== false) {
+    db.raw.exec(readFileSync(new URL("../../seed/brands-india.sql", import.meta.url), "utf8"));
+    db.raw.exec(readFileSync(new URL("../../seed/demo.sql", import.meta.url), "utf8"));
+  }
   return {
     DB: db,
     PRIVATE_UPLOADS: new MemoryBlobStore(),
