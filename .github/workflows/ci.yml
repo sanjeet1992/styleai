@@ -25,12 +25,17 @@ jobs:
       - name: Installed versions
         run: npm ls --depth=0 || true
       - name: Lint
+        if: ${{ !cancelled() }}
         run: npm run lint
       - name: Type check
+        if: ${{ !cancelled() }}
         run: npm run typecheck
       - name: Unit, API, DB, auth & authorization tests
+        if: ${{ !cancelled() }}
         run: npm test
       - name: Migrations apply cleanly (local D1)
+        if: ${{ !cancelled() }}
         run: npx wrangler d1 migrations apply styleai-db --local
       - name: Production build
+        if: ${{ !cancelled() }}
         run: npm run build
