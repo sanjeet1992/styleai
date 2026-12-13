@@ -5,6 +5,9 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
+  // `cloudflare:*` modules are provided by the Workers runtime. The RSC "analyze client references"
+  // pre-pass runs outside the Cloudflare environment, so mark them external instead of resolving.
+  build: { rolldownOptions: { external: [/^cloudflare:/] } },
   plugins: [
     tailwindcss(),
     vinext(),
