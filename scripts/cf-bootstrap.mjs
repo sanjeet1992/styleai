@@ -39,10 +39,12 @@ for (const b of ["styleai-media", "styleai-private"]) tryRun(`npx wrangler r2 bu
 for (const q of ["styleai-tryon", "styleai-tryon-dlq"]) tryRun(`npx wrangler queues create ${q}`);
 
 // 3) Patch configs (CI checkout only)
-for (const f of ["wrangler.jsonc", "workers/tryon-worker/wrangler.jsonc"]) {
+for (const f of ["wrangler.d1.jsonc", "workers/tryon-worker/wrangler.jsonc", "cloudflare.config.ts"]) {
   let s = readFileSync(f, "utf8").replace(/00000000-0000-0000-0000-000000000000/g, dbId);
   if (APP_URL) s = s.replace(/"APP_URL":\s*"[^"]*"/, `"APP_URL": "${APP_URL}"`);
   s = s.replace(/"APP_ENV":\s*"[^"]*"/, `"APP_ENV": "production"`);
+  s = s.replace(/APP_ENV: bindings\.text\("[^"]*"\)/, `APP_ENV: bindings.text("production")`);
+  if (APP_URL) s = s.replace(/APP_URL: bindings\.text\("[^"]*"\)/, `APP_URL: bindings.text("${APP_URL}")`);
   writeFileSync(f, s);
 }
 
@@ -69,5 +71,5 @@ if (process.env.ADMIN_BOOTSTRAP_EMAIL) put("ADMIN_BOOTSTRAP_EMAIL", process.env.
 if (process.env.TURNSTILE_SECRET_KEY) put("TURNSTILE_SECRET_KEY", process.env.TURNSTILE_SECRET_KEY);
 
 // 5) Is the catalogue empty? (deploy workflow decides whether to load demo data)
-const count = sh(`npx wrangler d1 execute styleai-db --remote --json --command "SELECT COUNT(*) AS n FROM sqlite_master WHERE name='products'"`);
+const count = sh(`npx wrangler d1 execute styleai-db --remote -c wrangler.d1.jsonc --json --command "SELECT COUNT(*) AS n FROM sqlite_master WHERE name='products'"`);
 console.log(`::notice::bootstrap done (db ${dbId}) ${count.includes('"n": 1') ? "products table exists" : "fresh database"}`);

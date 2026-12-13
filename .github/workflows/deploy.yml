@@ -33,12 +33,12 @@ jobs:
       - name: Create / reuse Cloudflare resources
         run: node scripts/cf-bootstrap.mjs
       - name: Apply D1 migrations
-        run: npx wrangler d1 migrations apply styleai-db --remote
+        run: npm run db:migrate:remote
       - name: Load demo catalogue (only when empty)
         if: ${{ inputs.seed_demo }}
         run: |
-          N=$(npx wrangler d1 execute styleai-db --remote --json --command "SELECT COUNT(*) AS n FROM products" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s)[0].results[0].n))')
-          if [ "$N" = "0" ]; then npm run seed:generate && npx wrangler d1 execute styleai-db --remote --file seed/demo.sql; else echo "catalogue has $N products — skipping demo seed"; fi
+          N=$(npx wrangler d1 execute styleai-db --remote -c wrangler.d1.jsonc --json --command "SELECT COUNT(*) AS n FROM products" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s)[0].results[0].n))')
+          if [ "$N" = "0" ]; then npm run seed:generate && npx wrangler d1 execute styleai-db --remote -c wrangler.d1.jsonc --file seed/demo.sql; else echo "catalogue has $N products — skipping demo seed"; fi
       - name: Deploy web app
         run: npm run deploy
       - name: Deploy try-on worker (queue consumer + retention cron)

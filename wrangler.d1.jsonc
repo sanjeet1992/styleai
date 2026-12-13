@@ -1,7 +1,5 @@
-// Cloudflare resources for the StyleAI web app (Next.js via vinext on Workers).
-// NOTE: `npx vinext init --platform=cloudflare` generates the vinext-specific
-// deploy config (cloudflare.config.ts). Keep the binding NAMES below identical
-// there. This file is also used by `wrangler d1 migrations ...` commands.
+// Used ONLY by `wrangler d1 ...` commands (migrations / seed). The web Worker itself is configured
+// in cloudflare.config.ts (cf CLI + Cloudflare Vite plugin v2). Keep binding names in sync.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "styleai-web",

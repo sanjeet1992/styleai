@@ -35,7 +35,7 @@ jobs:
         run: npm test
       - name: Migrations apply cleanly (local D1)
         if: ${{ !cancelled() }}
-        run: npx wrangler d1 migrations apply styleai-db --local
+        run: npm run db:migrate:local
       - name: Production build
         if: ${{ !cancelled() }}
         run: npm run build
