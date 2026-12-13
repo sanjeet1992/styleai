@@ -1,14 +1,13 @@
-name: Generate Cloudflare/vinext config (one-off)
+name: Probe vinext Cloudflare setup (one-off, no commit)
 
-# Runs Cloudflare's official converters (vinext check + cf migrate) and commits the generated files.
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  migrate:
+  probe:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -17,32 +16,15 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
-      - name: vinext compatibility check
-        run: npx vinext check || true
-      - name: Converter help
+      - name: Fresh vinext init in a scratch copy
         run: |
-          npx --yes cf --version || true
-          npx --yes cf migrate --help || true
-          npx vinext init --help || true
-      - name: Convert wrangler.jsonc → cloudflare.config.ts
-        env:
-          CI: "true"
-        run: |
-          git add package-lock.json && git -c user.name=ci -c user.email=ci@x commit -qm "tmp lock" || true
-          echo "===== vinext init ====="
-          rm -f vite.config.ts
-          npx vinext init --platform=cloudflare --skip-check --force --cdn-cache=none --data-cache=none --image-optimization=none --no-install < /dev/null 2>&1 || true
+          mkdir /tmp/probe && cp -r . /tmp/probe && cd /tmp/probe
+          rm -f cloudflare.config.ts vite.config.ts
+          git add -A >/dev/null; git -c user.name=p -c user.email=p@x commit -qm probe || true
+          npx vinext init --platform=cloudflare --skip-check --cdn-cache=none --data-cache=none --image-optimization=none --no-install < /dev/null 2>&1 || true
+          echo "===== git status ====="; git status --short
+          echo "===== cloudflare.config.ts ====="; cat cloudflare.config.ts || true
           echo "===== vite.config.ts ====="; cat vite.config.ts || true
-          echo "===== package.json ====="; cat package.json
-      - name: Show result
-        run: |
-          git status --short
-          echo "----- cloudflare.config.ts -----"; cat cloudflare.config.ts || true
-          echo "----- package.json diff -----"; git diff package.json || true
-      - name: Commit generated config
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "chore: generate cloudflare.config.ts via cf migrate + vinext init" || echo "nothing to commit"
-          git push
+          for f in $(git status --short | awk '{print $2}' | grep -vE "package(-lock)?.json|cloudflare.config.ts|vite.config.ts"); do echo "===== $f ====="; [ -f "$f" ] && cat "$f"; done
+          echo "===== vinext package exports ====="; node -e "console.log(JSON.stringify(require('./node_modules/vinext/package.json').exports, null, 1))" | head -60
+          ls node_modules/@vinext/cloudflare/dist | head -40
