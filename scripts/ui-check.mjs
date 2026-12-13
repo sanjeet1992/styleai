@@ -41,7 +41,7 @@ for (const [label, viewport] of [["mobile", { width: 390, height: 844 }], ["desk
     await page.locator("#sz-chest_cm").fill("97");
     await page.getByRole("button", { name: "Get my size" }).click();
     await page.waitForTimeout(1500);
-    const sizeText = await page.locator("#size-tool").locator("..").innerText();
+    const sizeText = await page.locator('section[aria-labelledby="size-tool"]').innerText();
     check("size tool returns a size in the browser", /Good match|Likely match|Rough guide/.test(sizeText), sizeText.slice(0, 200));
 
     // Register through the real form, then log out
