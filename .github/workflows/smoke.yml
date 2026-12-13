@@ -23,6 +23,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: node scripts/smoke.mjs
+      - name: API & flow smoke test
+        run: node scripts/smoke.mjs
+        env:
+          BASE_URL: ${{ inputs.base_url || 'https://styleai-web.sanjeet-prasad1cpr.workers.dev' }}
+      - name: Real-browser UI check
+        if: ${{ !cancelled() }}
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+          node scripts/ui-check.mjs
         env:
           BASE_URL: ${{ inputs.base_url || 'https://styleai-web.sanjeet-prasad1cpr.workers.dev' }}
