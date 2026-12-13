@@ -17,6 +17,6 @@
     ]
   },
   "triggers": { "crons": ["17 * * * *"] },
-  "vars": { "APP_ENV": "production", "APP_URL": "https://styleai.example", "TRYON_PROVIDER": "mock", "PHOTO_RETENTION_HOURS": "24" }
+  "vars": { "APP_ENV": "production", "APP_URL": "https://styleai-web.sanjeet-prasad1cpr.workers.dev", "TRYON_PROVIDER": "mock", "PHOTO_RETENTION_HOURS": "24" }
   // Secrets: TRYON_API_URL, TRYON_API_KEY (only when TRYON_PROVIDER=http)
 }
