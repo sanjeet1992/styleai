@@ -42,7 +42,7 @@ export class MediaPipeBodyTracker implements BodyTracker {
     const fileset = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
     const opts = (delegate: "GPU" | "CPU") => ({
       baseOptions: { modelAssetPath: "/models/pose_landmarker_lite.task", delegate },
-      runningMode: "VIDEO",
+      runningMode: "VIDEO" as const,
       numPoses: 1,
       minPoseDetectionConfidence: 0.5,
       minPosePresenceConfidence: 0.5,
