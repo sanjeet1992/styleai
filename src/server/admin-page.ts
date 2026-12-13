@@ -1,11 +1,12 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getResource, type AdminResource } from "./admin-resources";
 import { currentUser, db } from "./session";
 
 export async function resourceForPage(key: string): Promise<AdminResource> {
   const r = getResource(key);
   const user = await currentUser();
-  if (!r || !user || user.role === "user" || (r.minRole === "admin" && user.role !== "admin")) notFound();
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/admin/${key}`)}`);
+  if (!r || user.role === "user" || (r.minRole === "admin" && user.role !== "admin")) notFound();
   return r;
 }
 

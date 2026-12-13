@@ -3,10 +3,12 @@ import { overviewStats } from "@/server/handlers/admin";
 import { affiliateReport } from "@/server/affiliate";
 import { appContext } from "@/server/runtime";
 import { providerStatus } from "@/server/page-data";
+import { requirePageStaff } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverview() {
+  await requirePageStaff("/admin");
   const ctx = appContext();
   const [stats, report] = await Promise.all([overviewStats(ctx), affiliateReport(ctx, 30)]);
   const status = providerStatus();

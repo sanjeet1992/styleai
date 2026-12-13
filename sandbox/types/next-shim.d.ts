@@ -39,3 +39,10 @@ declare module "cloudflare:workers" {
   export function waitUntil(p: Promise<unknown>): void;
 }
 declare module "*.css";
+declare module "next/server" {
+  export interface NextRequest extends Request {
+    nextUrl: URL & { clone(): URL };
+    cookies: { get(name: string): { value: string } | undefined };
+  }
+  export const NextResponse: { redirect(url: URL | string, status?: number): Response; next(): Response };
+}

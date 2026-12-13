@@ -25,7 +25,8 @@
     "../workers/**/*.ts",
     "../scripts/**/*.ts",
     "./types/*.d.ts",
-    "../next.config.ts"
+    "../next.config.ts",
+    "../proxy.ts"
   ],
   "exclude": [
     "../node_modules",

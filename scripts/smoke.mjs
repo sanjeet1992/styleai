@@ -48,7 +48,10 @@ for (const p of ["/", "/explore", "/men", "/women", "/unisex", "/products", "/br
   }
 }
 await call("GET", "/this-page-does-not-exist", { expect: 404 });
-for (const p of ["/account", "/wishlist", "/admin"]) await call("GET", p, { expect: [302, 303, 307, 308] });
+for (const p of ["/account", "/wishlist", "/admin", "/admin/users"]) {
+  const r = await call("GET", p, { expect: [302, 303, 307, 308] });
+  check(`${p} redirects guests to login`, (r.res.headers.get("location") || "").includes("/login?next="));
+}
 
 // Catalogue API
 const list = await call("GET", "/api/products?gender=men&maxPrice=3000&sort=price_asc");

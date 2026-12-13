@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { appContext } from "./runtime";
 import { SESSION_COOKIE, userFromToken, type SessionUser } from "./auth";
 
@@ -18,4 +18,15 @@ export async function requirePageUser(next: string): Promise<SessionUser> {
 
 export function db() {
   return appContext().env.DB;
+}
+
+/**
+ * Every admin PAGE must call this itself. Layout guards are not enough: layouts and pages render
+ * concurrently, so a page's data would be computed even when its layout redirects.
+ */
+export async function requirePageStaff(next: string, minRole: "editor" | "admin" = "editor"): Promise<SessionUser> {
+  const user = await requirePageUser(next);
+  const ok = minRole === "editor" ? user.role !== "user" : user.role === "admin";
+  if (!ok) notFound();
+  return user;
 }
