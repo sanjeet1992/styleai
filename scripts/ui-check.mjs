@@ -11,6 +11,7 @@ const check = (name, ok, detail = "") => {
   results.push(`${ok ? "✅" : "❌"} ${name}${ok ? "" : `  ${detail}`}`);
 };
 
+try {
 for (const [label, viewport] of [["mobile", { width: 390, height: 844 }], ["desktop", { width: 1440, height: 900 }]]) {
   const ctx = await browser.newContext({ viewport });
   const page = await ctx.newPage();
@@ -37,7 +38,7 @@ for (const [label, viewport] of [["mobile", { width: 390, height: 844 }], ["desk
     // Size tool interaction on a product page
     await page.goto(BASE + "/products/linen-camp-collar-shirt-kora", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Enter measurements" }).click();
-    await page.getByLabel("Chest (cm)").fill("97");
+    await page.locator("#sz-chest_cm").fill("97");
     await page.getByRole("button", { name: "Get my size" }).click();
     await page.waitForTimeout(1500);
     const sizeText = await page.locator("#size-tool").locator("..").innerText();
@@ -46,9 +47,9 @@ for (const [label, viewport] of [["mobile", { width: 390, height: 844 }], ["desk
     // Register through the real form, then log out
     const email = `ui+${Date.now()}@example.com`;
     await page.goto(BASE + "/register", { waitUntil: "networkidle" });
-    await page.getByLabel("Your name").fill("UI Check");
-    await page.getByLabel("Email", { exact: true }).fill(email);
-    await page.getByLabel("Password", { exact: true }).fill("Ui-check-pass-1");
+    await page.locator('main input[name="name"]').fill("UI Check");
+    await page.locator('main input[name="email"]').fill(email);
+    await page.locator('main input[name="password"]').fill("Ui-check-pass-1");
     await page.locator('input[name="acceptTerms"]').check();
     await page.getByRole("button", { name: "Create account" }).click();
     await page.waitForURL(/\/account/, { timeout: 15000 }).catch(() => {});
@@ -63,6 +64,10 @@ for (const [label, viewport] of [["mobile", { width: 390, height: 844 }], ["desk
     check("test account deleted", del === 200, String(del));
   }
   await ctx.close();
+}
+} catch (e) {
+  failed++;
+  results.push(`❌ crashed: ${String(e).split("\n")[0]}`);
 }
 await browser.close();
 console.log(results.join("\n"));
