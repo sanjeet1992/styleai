@@ -47,8 +47,8 @@ for (const [label, viewport] of [["mobile", { width: 390, height: 844 }], ["desk
     const email = `ui+${Date.now()}@example.com`;
     await page.goto(BASE + "/register", { waitUntil: "networkidle" });
     await page.getByLabel("Your name").fill("UI Check");
-    await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill("Ui-check-pass-1");
+    await page.getByLabel("Email", { exact: true }).fill(email);
+    await page.getByLabel("Password", { exact: true }).fill("Ui-check-pass-1");
     await page.locator('input[name="acceptTerms"]').check();
     await page.getByRole("button", { name: "Create account" }).click();
     await page.waitForURL(/\/account/, { timeout: 15000 }).catch(() => {});
