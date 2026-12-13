@@ -10,6 +10,7 @@ import { Price } from "@/components/catalog/price";
 import { ProductCard } from "@/components/catalog/product-card";
 import { WishlistButton } from "@/components/forms/wishlist-button";
 import { SizeTool } from "@/components/forms/size-tool";
+import { ShareButtons } from "@/components/forms/share-button";
 import { DemoNotice } from "@/components/site/demo-notice";
 import { CameraIcon, ExternalIcon } from "@/components/icons";
 import { img as toUrl } from "@/lib/images";
@@ -152,6 +153,8 @@ export default async function ProductPage({ params }: Props) {
           <Link href={`/try-on?product=${p.id}`} className="btn btn-ghost">
             <CameraIcon /> Try this on
           </Link>
+
+          <ShareButtons title={`${p.name} by ${p.brand_name}`} path={`/products/${p.slug}`} />
 
           <SizeTool productId={p.id} slot={p.slot} loggedIn={!!user} />
 

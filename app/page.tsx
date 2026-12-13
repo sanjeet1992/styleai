@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/catalog/product-card";
 import { DemoNotice } from "@/components/site/demo-notice";
 import { CameraIcon, SearchIcon, SparkIcon, TapeIcon } from "@/components/icons";
 import { BUDGETS, OCCASIONS } from "@/lib/site";
+import { EDITS } from "@/lib/edits";
 import { formatPaise } from "@/lib/format";
 import { img } from "@/lib/images";
 
@@ -134,6 +135,22 @@ export default async function HomePage() {
             ))}
           </ul>
         </div>
+      </section>
+
+      {/* SEO edits */}
+      <section aria-labelledby="edits" className="page mt-16">
+        <h2 id="edits" className="text-3xl">
+          Popular edits
+        </h2>
+        <ul className="mt-5 flex flex-wrap gap-2">
+          {EDITS.map((e) => (
+            <li key={e.slug}>
+              <Link href={`/edits/${e.slug}`} className="chip hover:border-ink">
+                {e.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* Try-on promo */}

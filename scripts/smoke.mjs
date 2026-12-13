@@ -40,7 +40,7 @@ function check(name, cond, detail = "") {
 }
 
 // Pages
-for (const p of ["/", "/explore", "/men", "/women", "/unisex", "/products", "/brands", "/brands/veda-loom", "/try-on", "/try-on/live", "/stylist", "/outfit-builder", "/size-guide", "/login", "/register", "/about", "/contact", "/privacy", "/terms", "/affiliate-disclosure", "/robots.txt", "/sitemap.xml"]) {
+for (const p of ["/", "/explore", "/men", "/women", "/unisex", "/products", "/brands", "/brands/veda-loom", "/try-on", "/try-on/live", "/stylist", "/outfit-builder", "/size-guide", "/login", "/register", "/about", "/contact", "/privacy", "/terms", "/affiliate-disclosure", "/edits/wedding-outfits-under-5000", "/edits/office-wear-for-men", "/robots.txt", "/sitemap.xml"]) {
   const { text, res } = await call("GET", p);
   if (p === "/") {
     check("home has hero + demo label", text.includes("fitting room") && text.includes("Demo"), text.slice(0, 200));

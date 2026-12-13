@@ -2,7 +2,7 @@ import Link from "next/link";
 import { NewsletterForm } from "../forms/newsletter-form";
 
 const COLS = [
-  { title: "Shop", links: [["/men", "Men"], ["/women", "Women"], ["/unisex", "Unisex"], ["/brands", "All brands"], ["/explore", "Explore"]] },
+  { title: "Shop", links: [["/men", "Men"], ["/women", "Women"], ["/unisex", "Unisex"], ["/brands", "All brands"], ["/explore", "Explore"], ["/edits/wedding-outfits-under-5000", "Wedding edit"]] },
   { title: "Tools", links: [["/try-on", "Virtual try-on"], ["/try-on/live", "Camera try-on"], ["/stylist", "Personal stylist"], ["/outfit-builder", "Outfit builder"], ["/size-guide", "Find my size"]] },
   { title: "StyleAI", links: [["/about", "About"], ["/contact", "Contact"], ["/affiliate-disclosure", "Affiliate disclosure"], ["/privacy", "Privacy policy"], ["/terms", "Terms"]] },
 ] as const;

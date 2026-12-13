@@ -91,6 +91,7 @@ const ROUTES: [name: string, route: string, file: string, params?: Record<string
   ["admin-products", "/admin/products", "app/admin/[section]/page.tsx", { section: "products" }, {}, "app/admin/layout.tsx"],
   ["admin-edit", "/admin/brands/1", "app/admin/[section]/[id]/page.tsx", { section: "brands", id: "1" }, {}, "app/admin/layout.tsx"],
   ["admin-imports", "/admin/imports", "app/admin/[section]/page.tsx", { section: "imports" }, {}, "app/admin/layout.tsx"],
+  ["edit", "/edits/wedding-outfits-under-5000", "app/edits/[slug]/page.tsx", { slug: "wedding-outfits-under-5000" }],
   ["not-found", "/nope", "app/not-found.tsx"],
 ];
 
