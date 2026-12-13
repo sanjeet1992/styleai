@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api-client";
 import { DownloadIcon, ShieldIcon, TrashIcon, UploadIcon } from "../icons";
 
@@ -140,16 +140,12 @@ export function TryOnResult({ pipeline }: { pipeline: ReturnType<typeof useTryOn
 export function TryOnStudio({ products, initialProductId, loggedIn, providerIsDemo, retentionHours }: { products: PickerProduct[]; initialProductId: number | null; loggedIn: boolean; providerIsDemo: boolean; retentionHours: number }) {
   const [productId, setProductId] = useState<number | null>(initialProductId ?? products[0]?.id ?? null);
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+
   const [consent, setConsent] = useState(false);
   const pipeline = useTryOnPipeline();
 
-  useEffect(() => {
-    if (!file) return setPreview(null);
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
+  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
   if (!loggedIn) {
     return (

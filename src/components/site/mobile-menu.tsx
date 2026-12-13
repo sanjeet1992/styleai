@@ -7,11 +7,12 @@ import { NAV } from "@/lib/site";
 import { CloseIcon, MenuIcon } from "../icons";
 
 export function MobileMenu({ user }: { user: { name: string; isStaff: boolean } | null }) {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // The menu is "open for a path": navigating elsewhere closes it without an effect.
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  const setOpen = (v: boolean) => setOpenPath(v ? pathname : null);
   const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
     closeRef.current?.focus();
