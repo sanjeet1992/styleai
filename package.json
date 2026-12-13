@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "StyleAI \u2014 AI-powered fashion discovery & virtual try-on (affiliate platform) on Cloudflare Workers",
+  "description": "StyleAI — AI-powered fashion discovery & virtual try-on (affiliate platform) on Cloudflare Workers",
   "engines": {
     "node": ">=22.5"
   },
@@ -22,16 +22,21 @@
     "seed:generate": "tsx scripts/generate-seed.ts",
     "worker:tryon:dev": "wrangler dev -c workers/tryon-worker/wrangler.jsonc",
     "worker:tryon:deploy": "wrangler deploy -c workers/tryon-worker/wrangler.jsonc",
-    "cf-typegen": "npx --yes cf types"
+    "cf-typegen": "npx --yes cf types",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "@vinext/cloudflare": "latest"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^2.0.3",
+    "@cloudflare/vite-plugin": "^2.0.0-rc.0",
     "@cloudflare/workers-types": "^5.20261210.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
@@ -48,7 +53,7 @@
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "vinext": "^1.4.8",
-    "vite": "^8.4.2",
+    "vite": "8.3.0",
     "wrangler": "^4.173.1"
   }
 }

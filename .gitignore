@@ -16,3 +16,4 @@ coverage/
 next-env.d.ts
 .DS_Store
 sandbox/out/
+.cloudflare/
