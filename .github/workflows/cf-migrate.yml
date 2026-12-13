@@ -1,4 +1,4 @@
-name: Generate Cloudflare config (one-off)
+name: Generate Cloudflare/vinext config (one-off)
 
 # Runs Cloudflare's official converters (vinext check + cf migrate) and commits the generated files.
 on:
@@ -29,7 +29,6 @@ jobs:
           CI: "true"
         run: |
           git add package-lock.json && git -c user.name=ci -c user.email=ci@x commit -qm "tmp lock" || true
-          npx --yes cf migrate --force < /dev/null 2>&1 || true
           echo "===== vinext init ====="
           npx vinext init --platform=cloudflare --skip-check --force --cdn-cache=none --data-cache=none --image-optimization=none --no-install < /dev/null 2>&1 || true
           echo "===== vite.config.ts ====="; cat vite.config.ts || true
