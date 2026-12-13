@@ -1,0 +1,36 @@
+name: Generate Cloudflare config (one-off)
+
+# Runs Cloudflare's official converters (vinext check + cf migrate) and commits the generated files.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: vinext compatibility check
+        run: npx vinext check || true
+      - name: Convert wrangler.jsonc → cloudflare.config.ts
+        run: npx --yes cf migrate --bundler vite 2>&1 | tee /tmp/cf-migrate.log
+      - name: Show result
+        run: |
+          git status --short
+          echo "----- cloudflare.config.ts -----"; cat cloudflare.config.ts || true
+          echo "----- package.json diff -----"; git diff package.json || true
+      - name: Commit generated config
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git reset -q package-lock.json 2>/dev/null || true
+          git commit -m "chore: generate cloudflare.config.ts via cf migrate" || echo "nothing to commit"
+          git push
