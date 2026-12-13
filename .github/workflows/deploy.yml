@@ -40,7 +40,7 @@ jobs:
           N=$(npx wrangler d1 execute styleai-db --remote -c wrangler.d1.jsonc --json --command "SELECT COUNT(*) AS n FROM products" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s)[0].results[0].n))')
           if [ "$N" = "0" ]; then npm run seed:generate && npx wrangler d1 execute styleai-db --remote -c wrangler.d1.jsonc --file seed/demo.sql; else echo "catalogue has $N products — skipping demo seed"; fi
       - name: Deploy web app
-        run: npm run deploy
+        run: npm run deploy:vinext
       - name: Deploy try-on worker (queue consumer + retention cron)
         run: npm run worker:tryon:deploy
       - name: Retry secrets that need the worker to exist
