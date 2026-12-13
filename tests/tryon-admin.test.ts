@@ -203,3 +203,47 @@ describe("security headers", () => {
     assert.match(h["Permissions-Policy"]!, /camera=\(self\)/);
   });
 });
+
+describe("free-plan storage & hashing", () => {
+  it("KV blob store keeps photos private, sets native expiry and deletes", async () => {
+    const { kvBlobStore } = await import("../src/server/kv-blob");
+    const store = new Map<string, { v: ArrayBuffer; m: unknown; opts: { expiration?: number } }>();
+    const kv = {
+      put: async (k: string, v: ArrayBuffer | ArrayBufferView | string, o?: { expiration?: number; metadata?: unknown }) => {
+        const b = typeof v === "string" ? new TextEncoder().encode(v) : v instanceof ArrayBuffer ? new Uint8Array(v) : new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+        store.set(k, { v: b.slice().buffer, m: o?.metadata, opts: o ?? {} });
+      },
+      getWithMetadata: async (k: string) => ({ value: store.get(k)?.v ?? null, metadata: (store.get(k)?.m ?? null) as never }),
+      delete: async (k: string) => void store.delete(k),
+    };
+    const env = makeEnv({ overrides: { PHOTOS_KV: kv } });
+    delete (env as { PRIVATE_UPLOADS?: unknown }).PRIVATE_UPLOADS;
+    const ctx = makeCtx(env);
+    const { cookie } = await signUp(ctx);
+    const up = await ai.uploadPhoto(req("POST", "/x", { cookie, form: photoForm() }), ctx, {});
+    assert.equal(up.status, 201);
+    const [entry] = [...store.values()];
+    assert.ok(entry!.opts.expiration! > Date.now() / 1000 + 23 * 3600, "KV expiry ≈ retention window");
+    const { id: photoId } = (await up.json()) as { id: string };
+    const job = (await (await ai.createTryOn(req("POST", "/x", { cookie, body: { photoId, productId: 1 } }), ctx, {})).json()) as { id: string };
+    const img = await ai.tryOnResult(req("GET", "/x", { cookie }), ctx, { id: job.id });
+    assert.equal(img.status, 200);
+    assert.equal(store.size, 2);
+    await ai.deleteTryOn(req("DELETE", "/x", { cookie }), ctx, { id: job.id });
+    assert.equal(store.size, 0);
+    void kvBlobStore;
+  });
+
+  it("uses the configured PBKDF2 work factor and upgrades old hashes on login", async () => {
+    const { login } = safe(await import("../src/server/handlers/auth"));
+    const env = makeEnv({ seed: false, overrides: { PBKDF2_ITERATIONS: "20000" } });
+    const ctx = makeCtx(env);
+    await signUp(ctx, "k@x.com");
+    const h1 = (await env.DB.prepare("SELECT password_hash AS h FROM users").first<{ h: string }>())!.h;
+    assert.match(h1, /^pbkdf2\$sha256\$20000\$/);
+    env.PBKDF2_ITERATIONS = "30000";
+    assert.equal((await login(req("POST", "/x", { body: { email: "k@x.com", password: "Sup3rSecret!" } }), ctx, {})).status, 200);
+    const h2 = (await env.DB.prepare("SELECT password_hash AS h FROM users").first<{ h: string }>())!.h;
+    assert.match(h2, /^pbkdf2\$sha256\$30000\$/);
+  });
+});

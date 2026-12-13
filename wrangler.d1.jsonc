@@ -17,12 +17,6 @@
     }
   ],
 
-  "r2_buckets": [
-    // Public-ish catalogue media (served through /media/* route, not a public bucket URL)
-    { "binding": "MEDIA", "bucket_name": "styleai-media" },
-    // PRIVATE user uploads + try-on results. Never enable public access on this bucket.
-    { "binding": "PRIVATE_UPLOADS", "bucket_name": "styleai-private" }
-  ],
 
   // Optional: async try-on processing. If absent, the app processes demo jobs inline.
   "queues": {

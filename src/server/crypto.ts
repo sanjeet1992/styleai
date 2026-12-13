@@ -39,6 +39,16 @@ export async function hashPassword(password: string, iterations = PBKDF2_ITERATI
   return `pbkdf2$sha256$${iterations}$${toHex(salt)}$${toHex(hash)}`;
 }
 
+/** Iteration count from env (free plan needs a lower value to stay inside the 10 ms CPU budget). */
+export function targetIterations(envValue?: string): number {
+  const n = Number(envValue);
+  return Number.isInteger(n) && n >= 10_000 && n <= PBKDF2_ITERATIONS ? n : PBKDF2_ITERATIONS;
+}
+
+export function hashIterations(stored: string): number {
+  return Number(stored.split("$")[2]) || 0;
+}
+
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const parts = stored.split("$");
   if (parts.length !== 5 || parts[0] !== "pbkdf2" || parts[1] !== "sha256") return false;

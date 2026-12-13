@@ -32,6 +32,23 @@ export function ProductPicker({ products, value, onChange }: { products: PickerP
   );
 }
 
+/** Downscale large photos in the browser (max 1600 px, JPEG) — faster uploads, smaller private storage. */
+async function shrinkPhoto(photo: Blob): Promise<Blob> {
+  if (photo.size < 1_500_000 || typeof createImageBitmap !== "function") return photo;
+  try {
+    const bmp = await createImageBitmap(photo);
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const out = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.88));
+    return out && out.size < photo.size ? out : photo;
+  } catch {
+    return photo;
+  }
+}
+
 /** Shared pipeline: upload a photo (Blob) → create job → poll until done. Used by photo and camera try-on. */
 export function useTryOnPipeline() {
   const [phase, setPhase] = useState<Phase>("idle");
@@ -63,7 +80,7 @@ export function useTryOnPipeline() {
     setJob(null);
     setPhase("uploading");
     const form = new FormData();
-    form.set("photo", photo, "photo");
+    form.set("photo", await shrinkPhoto(photo), "photo");
     form.set("consent", "true");
     const up = await api<{ id: string }>("/api/uploads", { form });
     if (!up.ok) {

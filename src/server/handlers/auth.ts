@@ -1,5 +1,5 @@
 import { ApiError, assertSameOrigin, json, parseBody } from "../http";
-import { hashPassword, uuid, verifyPassword } from "../crypto";
+import { hashIterations, hashPassword, targetIterations, uuid, verifyPassword } from "../crypto";
 import { clearSessionCookie, createSession, destroySession, getUser, isSecure, readCookie, SESSION_COOKIE, sessionCookie } from "../auth";
 import { rateLimit, verifyTurnstile } from "../guards";
 import { audit } from "../audit";
@@ -21,7 +21,7 @@ export const register: Handler = async (req, ctx) => {
   const id = uuid();
   const db = ctx.env.DB;
   const stmts = [
-    db.prepare("INSERT INTO users (id, email, password_hash, name) VALUES (?, ?, ?, ?)").bind(id, body.email, await hashPassword(body.password), body.name),
+    db.prepare("INSERT INTO users (id, email, password_hash, name) VALUES (?, ?, ?, ?)").bind(id, body.email, await hashPassword(body.password, targetIterations(ctx.env.PBKDF2_ITERATIONS)), body.name),
     db.prepare("INSERT INTO user_profiles (user_id, display_name) VALUES (?, ?)").bind(id, body.name),
     db.prepare("INSERT INTO user_preferences (user_id, photo_retention_hours) VALUES (?, ?)").bind(id, Number(ctx.env.PHOTO_RETENTION_HOURS ?? 24)),
     db.prepare("INSERT INTO wishlists (user_id) VALUES (?)").bind(id),
@@ -46,12 +46,17 @@ export const login: Handler = async (req, ctx) => {
   const user = await ctx.env.DB.prepare("SELECT id, name, email, password_hash, status FROM users WHERE email = ?")
     .bind(body.email)
     .first<{ id: string; name: string; email: string; password_hash: string; status: string }>();
-  dummyHash ??= hashPassword("timing-equaliser-not-a-real-password");
+  const iterations = targetIterations(ctx.env.PBKDF2_ITERATIONS);
+  dummyHash ??= hashPassword("timing-equaliser-not-a-real-password", iterations);
   const ok = await verifyPassword(body.password, user?.password_hash ?? (await dummyHash));
   if (!user || !ok || user.status !== "active") {
     throw new ApiError(401, "invalid_credentials", "Email or password is incorrect.");
   }
   await ctx.env.DB.prepare("UPDATE users SET last_login_at = ? WHERE id = ?").bind(ctx.now().toISOString(), user.id).run();
+  // Transparently upgrade the stored hash when the configured work factor changes (e.g. after moving to Workers Paid).
+  if (hashIterations(user.password_hash) !== iterations) {
+    await ctx.env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(await hashPassword(body.password, iterations), user.id).run();
+  }
   const { token, expires } = await createSession(ctx, user.id, req.headers.get("user-agent"));
   return json({ user: { id: user.id, email: user.email, name: user.name } }, { headers: { "set-cookie": sessionCookie(token, expires, isSecure(ctx)) } });
 };

@@ -2,6 +2,7 @@ import { ApiError } from "./http";
 import { uuid } from "./crypto";
 import { getTryOnProvider } from "./ai/tryon-provider";
 import { logError } from "./audit";
+import { kvBlobStore } from "./kv-blob";
 import type { AppContext, BlobStore } from "./types";
 
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
@@ -19,9 +20,17 @@ export function sniffImageType(bytes: Uint8Array): AllowedType | null {
   return null;
 }
 
+/** Private storage: R2 when bound, otherwise Workers KV (free plan). */
+export function privateStoreOrNull(ctx: AppContext): BlobStore | null {
+  if (ctx.env.PRIVATE_UPLOADS) return ctx.env.PRIVATE_UPLOADS;
+  if (ctx.env.PHOTOS_KV) return kvBlobStore(ctx.env.PHOTOS_KV);
+  return null;
+}
+
 function privateStore(ctx: AppContext): BlobStore {
-  if (!ctx.env.PRIVATE_UPLOADS) throw new ApiError(503, "storage_unavailable", "Photo storage is not configured.");
-  return ctx.env.PRIVATE_UPLOADS;
+  const store = privateStoreOrNull(ctx);
+  if (!store) throw new ApiError(503, "storage_unavailable", "Photo storage is not configured.");
+  return store;
 }
 
 async function retentionHours(ctx: AppContext, userId: string): Promise<number> {
@@ -42,7 +51,7 @@ export async function storeUserPhoto(ctx: AppContext, userId: string, file: File
   const key = `users/${userId}/photos/${id}`;
   const now = ctx.now();
   const expires = new Date(now.getTime() + (await retentionHours(ctx, userId)) * 3_600_000);
-  await privateStore(ctx).put(key, bytes, { httpMetadata: { contentType: type } });
+  await privateStore(ctx).put(key, bytes, { httpMetadata: { contentType: type }, expiresAt: expires });
   await ctx.env.DB.prepare(
     "INSERT INTO user_photos (id, user_id, r2_key, content_type, bytes, consent_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
   )
@@ -123,8 +132,9 @@ export async function processTryOnJob(ctx: AppContext, jobId: string): Promise<v
     }
     const resultId = uuid();
     const key = `users/${job.user_id}/results/${resultId}`;
-    const expires = new Date(ctx.now().getTime() + (await retentionHours(ctx, job.user_id)) * 3_600_000).toISOString();
-    await store.put(key, out.bytes, { httpMetadata: { contentType: out.contentType } });
+    const expiresDate = new Date(ctx.now().getTime() + (await retentionHours(ctx, job.user_id)) * 3_600_000);
+    const expires = expiresDate.toISOString();
+    await store.put(key, out.bytes, { httpMetadata: { contentType: out.contentType }, expiresAt: expiresDate });
     await db.batch([
       db.prepare("INSERT INTO tryon_results (id, job_id, r2_key, content_type, is_demo, expires_at) VALUES (?, ?, ?, ?, ?, ?)").bind(resultId, jobId, key, out.contentType, out.isDemo ? 1 : 0, expires),
       db.prepare("UPDATE tryon_jobs SET status = 'succeeded', error = NULL, updated_at = ?, completed_at = ? WHERE id = ?").bind(nowIso(), nowIso(), jobId),
@@ -174,7 +184,7 @@ export async function deleteJobForUser(ctx: AppContext, userId: string, jobId: s
     .first<{ photo_id: string | null; result_key: string | null; photo_key: string | null }>();
   if (!row) throw new ApiError(404, "job_not_found", "Try-on not found.");
   const keys = [row.result_key, alsoPhoto ? row.photo_key : null].filter((k): k is string => !!k);
-  if (keys.length && ctx.env.PRIVATE_UPLOADS) await ctx.env.PRIVATE_UPLOADS.delete(keys);
+  if (keys.length) await privateStoreOrNull(ctx)?.delete(keys);
   const stmts = [ctx.env.DB.prepare("DELETE FROM tryon_jobs WHERE id = ? AND user_id = ?").bind(jobId, userId)];
   if (alsoPhoto && row.photo_id) stmts.push(ctx.env.DB.prepare("DELETE FROM user_photos WHERE id = ? AND user_id = ?").bind(row.photo_id, userId));
   await ctx.env.DB.batch(stmts);
@@ -189,7 +199,7 @@ export async function deleteAllUserMedia(ctx: AppContext, userId: string): Promi
     .bind(userId)
     .all<{ r2_key: string }>();
   const keys = [...photos.results, ...results.results].map((r) => r.r2_key);
-  for (let i = 0; i < keys.length; i += 1000) await ctx.env.PRIVATE_UPLOADS?.delete(keys.slice(i, i + 1000));
+  for (let i = 0; i < keys.length; i += 1000) await privateStoreOrNull(ctx)?.delete(keys.slice(i, i + 1000));
   await db.batch([
     db.prepare("DELETE FROM tryon_results WHERE job_id IN (SELECT id FROM tryon_jobs WHERE user_id = ?)").bind(userId),
     db.prepare("DELETE FROM user_photos WHERE user_id = ?").bind(userId),
@@ -204,7 +214,7 @@ export async function purgeExpiredMedia(ctx: AppContext): Promise<number> {
   const photos = await db.prepare("SELECT id, r2_key FROM user_photos WHERE expires_at <= ? LIMIT 500").bind(now).all<{ id: string; r2_key: string }>();
   const results = await db.prepare("SELECT id, r2_key FROM tryon_results WHERE expires_at <= ? LIMIT 500").bind(now).all<{ id: string; r2_key: string }>();
   const keys = [...photos.results, ...results.results].map((r) => r.r2_key);
-  if (keys.length && ctx.env.PRIVATE_UPLOADS) await ctx.env.PRIVATE_UPLOADS.delete(keys);
+  if (keys.length) await privateStoreOrNull(ctx)?.delete(keys);
   const stmts = [
     ...photos.results.map((p) => db.prepare("DELETE FROM user_photos WHERE id = ?").bind(p.id)),
     ...results.results.map((r) => db.prepare("DELETE FROM tryon_results WHERE id = ?").bind(r.id)),

@@ -32,7 +32,7 @@ export interface BlobStore {
   put(
     key: string,
     value: ArrayBuffer | Uint8Array | string,
-    options?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> },
+    options?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string>; expiresAt?: Date },
   ): Promise<unknown>;
   get(key: string): Promise<StoredObject | null>;
   delete(keys: string | string[]): Promise<void>;
@@ -53,7 +53,10 @@ export interface RateLimiter {
 export interface AppEnv {
   DB: Db;
   MEDIA?: BlobStore;
+  /** R2 bucket for private photos (needs R2 enabled). */
   PRIVATE_UPLOADS?: BlobStore;
+  /** Workers KV namespace for private photos (free plan). Used when PRIVATE_UPLOADS is absent. */
+  PHOTOS_KV?: import("./kv-blob").KvLike;
   TRYON_QUEUE?: JobQueue<TryOnQueueMessage>;
   AI?: AiRunner;
   RATE_LIMITER?: RateLimiter;
@@ -69,6 +72,7 @@ export interface AppEnv {
   TRYON_API_URL?: string;
   TRYON_API_KEY?: string;
   ADMIN_BOOTSTRAP_EMAIL?: string;
+  PBKDF2_ITERATIONS?: string;
 }
 
 export interface TryOnQueueMessage {

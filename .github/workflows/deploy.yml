@@ -43,5 +43,9 @@ jobs:
         run: npm run deploy:vinext
       - name: Deploy try-on worker (queue consumer + retention cron)
         run: npm run worker:tryon:deploy
-      - name: Retry secrets that need the worker to exist
-        run: node scripts/cf-bootstrap.mjs
+      - name: Set Worker secrets
+        run: node scripts/cf-bootstrap.mjs --secrets-only
+      - name: Show live URL
+        run: |
+          npx wrangler deployments list --name styleai-web 2>/dev/null | head -20 || true
+          echo "Expected: https://styleai-web.<your-subdomain>.workers.dev"
