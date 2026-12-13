@@ -9,7 +9,8 @@
 - Never invent real prices, stock, retailers or affiliate URLs. Demo rows must have `is_demo = 1` and be labelled in UI.
 - Never present the mock try-on as AI. `MockTryOnProvider` output says "NOT AN AI-GENERATED IMAGE".
 - Never estimate body measurements from photos.
-- Never hotlink third-party product images. `image_src` must be `/…` or `media/…`.
+- Never hotlink third-party product images. `image_src` must be `/…`, `media/…`, or a **feed-authorised** https URL on the retailer's `image_domains` (rendered only via the `/img` proxy, `img()` helper).
+- Real brands are listed by name/segment only (seed/brands-india.sql). Never attach invented products, prices or photos to a real brand.
 - Never scrape retailer sites. Data comes from official APIs, authorised feeds, licensed sources or manual imports.
 - No AWS / Kubernetes. Cloudflare only.
 
@@ -36,6 +37,10 @@ Tokens in `app/globals.css`: paper `#f2f3ef`, ink `#1c2452`, haldi `#f1b82d`, mi
 - New admin section → add to `RESOURCES` in `admin-resources.ts`; UI and API pick it up automatically.
 - New try-on vendor → implement `TryOnProvider` in `src/server/ai/tryon-provider.ts`, add a branch in `getTryOnProvider`, add a contract test with a fake `fetch`.
 
+## Live AR
+`src/lib/ar/body-tracker.ts` — MediaPipe Pose (self-hosted under /mediapipe + /models via postinstall). Garment cut-outs in `products.ar_overlay_src`; anchors per category in `ANCHORS`. Always labelled "AR preview · illustrative overlay".
+
 ## Status log
+- 2026-12-13 (later): Added 61 real Indian brands (directory only), authorised feed import (admin → Product feeds, hourly cron), `/img` proxy, live AR camera, speed checks (TTFB < 100 ms, LCP < 0.5 s).
 - 2026-12-13: Deployed to Cloudflare (Workers Free, no card): https://styleai-web.sanjeet-prasad1cpr.workers.dev. Owner rule: no paid resources — photos on KV, PBKDF2 20k. CI + live smoke (`smoke.yml`, runs after every deploy) all green. Deploy = Actions → "Deploy to Cloudflare" → Run workflow.
 - 2026-12-13: Initial build. Backend + UI + tests complete. Verified offline (52 tests, SSR of all routes, Playwright at 360/390/768/1440). Not yet run: `npm install`, `vinext build`, `wrangler dev` (no registry access in build sandbox).

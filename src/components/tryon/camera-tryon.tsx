@@ -165,9 +165,9 @@ export function CameraTryOn({ products, loggedIn, providerIsDemo }: { products: 
   };
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[1.1fr_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr]">
       <div className="grid content-start gap-4">
-        <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-ink sm:aspect-[4/3] lg:aspect-[3/4]">
+        <div className="relative mx-auto aspect-[3/4] max-h-[78vh] w-full overflow-hidden rounded-md bg-ink sm:aspect-[4/3] lg:aspect-[3/4]">
           <video ref={videoRef} playsInline muted className={`absolute inset-0 size-full object-cover ${mirror} ${cam === "on" ? "" : "invisible"}`} />
           <canvas ref={canvasRef} aria-hidden="true" className={`pointer-events-none absolute inset-0 size-full object-cover ${mirror} ${cam === "on" ? "" : "invisible"}`} />
           {cam === "on" && (

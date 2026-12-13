@@ -183,7 +183,7 @@ export function TryOnStudio({ products, initialProductId, loggedIn, providerIsDe
 
   const busy = pipeline.phase === "uploading" || pipeline.phase === "processing";
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
       <form
         className="grid min-w-0 content-start gap-6"
         onSubmit={(e) => {

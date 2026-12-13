@@ -36,7 +36,7 @@ export function CatalogView({ basePath, data, hide, emptyText }: { basePath: str
   };
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[16rem_1fr]">
       <aside>
         <details className="group lg:hidden">
           <summary className="btn btn-ghost w-full cursor-pointer list-none">Filter and sort</summary>

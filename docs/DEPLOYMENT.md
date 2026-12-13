@@ -62,6 +62,12 @@ Then register with `ADMIN_BOOTSTRAP_EMAIL` to become admin. Remove that secret a
 - `deploy.yml` is **manual** (`workflow_dispatch`) and uses the `production` environment. Add required reviewers so every deploy needs approval.
 - Repository secrets: `CLOUDFLARE_API_TOKEN` (scoped: Workers Scripts Edit, D1 Edit, R2 Edit, Queues Edit, Account Settings Read) and `CLOUDFLARE_ACCOUNT_ID`.
 
+## Connecting real products & photos (affiliate feed)
+1. Join an affiliate programme that gives a **product feed** (CSV URL) — e.g. a network like Cuelinks / EarnKaro / Admitad, or a brand/retailer programme.
+2. Admin → **Retailers** → add the retailer: allowed redirect domains (their shop host) and allowed **image domains** (their image CDN host from the feed).
+3. Admin → **Product feeds** → add: retailer, feed URL, column mapping JSON (feed column names), refresh hours. Click **Run now** to test.
+4. The hourly cron re-imports due feeds automatically. Real photos are shown through `/img` (cached at the edge). Hide demo products by setting them inactive.
+
 ## 7. Turn on real integrations
 | Feature | Do this |
 |---|---|

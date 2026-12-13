@@ -13,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (user.role === "user") notFound();
   const visible = RESOURCES.filter((r) => r.minRole === "editor" || user.role === "admin");
   return (
-    <div className="page grid grid-cols-[minmax(0,1fr)] gap-8 pt-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
+    <div className="page grid grid-cols-1 gap-8 pt-8 lg:grid-cols-[13rem_1fr]">
       <nav aria-label="Admin" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
         <p className="mb-3 font-display text-2xl">Admin</p>
         <ul className="flex gap-1 overflow-x-auto pb-2 text-[0.95rem] lg:grid lg:overflow-visible">
