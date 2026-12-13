@@ -8,6 +8,9 @@ on:
         description: "Load the labelled demo catalogue if the products table is empty"
         type: boolean
         default: true
+      domain:
+        description: "Custom domain for the web Worker"
+        default: "minalstyleai.neetpaths.com"
       refresh_demo:
         description: "Replace demo rows (is_demo=1) with the latest demo seed — real data untouched"
         type: boolean
@@ -52,6 +55,11 @@ jobs:
         run: npm run deploy:vinext
       - name: Deploy try-on worker (queue consumer + retention cron)
         run: npm run worker:tryon:deploy
+      - name: Attach custom domain
+        if: ${{ inputs.domain != '' }}
+        run: node scripts/cf-domain.mjs
+        env:
+          DOMAIN: ${{ inputs.domain }}
       - name: Set Worker secrets
         run: node scripts/cf-bootstrap.mjs --secrets-only
       - name: Show live URL

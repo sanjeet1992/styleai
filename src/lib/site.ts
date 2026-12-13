@@ -1,6 +1,6 @@
 export const SITE = {
   name: "StyleAI",
-  url: process.env.APP_URL ?? "https://styleai.example",
+  url: process.env.APP_URL ?? "https://minalstyleai.neetpaths.com",
   description:
     "StyleAI brings clothing from many brands into one place. Try pieces on virtually, get a size recommendation from your measurements, and buy directly from the retailer.",
   email: "hello@styleai.example",

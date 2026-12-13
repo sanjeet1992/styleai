@@ -25,7 +25,7 @@ export default defineConfig({
 		env: {
 			ASSETS: bindings.assets(),
 			APP_ENV: bindings.text("development"),
-			APP_URL: bindings.text("https://styleai-web.sanjeet-prasad1cpr.workers.dev"),
+			APP_URL: bindings.text("https://minalstyleai.neetpaths.com"),
 			TRYON_PROVIDER: bindings.text("mock"),
 			STYLIST_PROVIDER: bindings.text("rules"),
 			PHOTO_RETENTION_HOURS: bindings.text("24"),
