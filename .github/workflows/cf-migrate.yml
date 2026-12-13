@@ -30,6 +30,7 @@ jobs:
         run: |
           git add package-lock.json && git -c user.name=ci -c user.email=ci@x commit -qm "tmp lock" || true
           echo "===== vinext init ====="
+          rm -f vite.config.ts
           npx vinext init --platform=cloudflare --skip-check --force --cdn-cache=none --data-cache=none --image-optimization=none --no-install < /dev/null 2>&1 || true
           echo "===== vite.config.ts ====="; cat vite.config.ts || true
           echo "===== package.json ====="; cat package.json
