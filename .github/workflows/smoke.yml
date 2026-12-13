@@ -4,8 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       base_url:
+        # Same Worker as minalstyleai.neetpaths.com. The custom domain's zone has bot protection that
+        # challenges CI runners, so automated checks use the workers.dev address.
         description: "Deployed URL"
-        default: "https://minalstyleai.neetpaths.com"
+        default: "https://styleai-web.sanjeet-prasad1cpr.workers.dev"
   workflow_run:
     workflows: ["Deploy to Cloudflare"]
     types: [completed]
@@ -26,7 +28,7 @@ jobs:
       - name: API & flow smoke test
         run: node scripts/smoke.mjs
         env:
-          BASE_URL: ${{ inputs.base_url || 'https://minalstyleai.neetpaths.com' }}
+          BASE_URL: ${{ inputs.base_url || 'https://styleai-web.sanjeet-prasad1cpr.workers.dev' }}
       - name: Real-browser UI check
         if: ${{ !cancelled() }}
         run: |
@@ -34,4 +36,4 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/ui-check.mjs
         env:
-          BASE_URL: ${{ inputs.base_url || 'https://minalstyleai.neetpaths.com' }}
+          BASE_URL: ${{ inputs.base_url || 'https://styleai-web.sanjeet-prasad1cpr.workers.dev' }}
