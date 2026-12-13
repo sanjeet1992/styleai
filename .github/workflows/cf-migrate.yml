@@ -27,7 +27,13 @@ jobs:
       - name: Convert wrangler.jsonc → cloudflare.config.ts
         env:
           CI: "true"
-        run: npx --yes cf migrate --yes 2>&1 || npx --yes cf migrate 2>&1 || true
+        run: |
+          git add package-lock.json && git -c user.name=ci -c user.email=ci@x commit -qm "tmp lock" || true
+          npx --yes cf migrate --force < /dev/null 2>&1 || true
+          echo "===== vinext init ====="
+          npx vinext init --platform=cloudflare --skip-check --force --cdn-cache=none --data-cache=none --image-optimization=none --no-install < /dev/null 2>&1 || true
+          echo "===== vite.config.ts ====="; cat vite.config.ts || true
+          echo "===== package.json ====="; cat package.json
       - name: Show result
         run: |
           git status --short
@@ -38,6 +44,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git reset -q package-lock.json 2>/dev/null || true
-          git commit -m "chore: generate cloudflare.config.ts via cf migrate" || echo "nothing to commit"
+          git commit -m "chore: generate cloudflare.config.ts via cf migrate + vinext init" || echo "nothing to commit"
           git push
