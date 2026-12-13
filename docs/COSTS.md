@@ -2,6 +2,19 @@
 
 Checked December 2026 against Cloudflare's docs/pricing pages. Prices change — confirm at https://www.cloudflare.com/plans/developer-platform/ before deciding.
 
+## Current setup: ₹0 — Workers Free plan, no card on file (deployed 13 Dec 2026)
+
+| Piece | Free-plan choice |
+|---|---|
+| Private try-on photos | **Workers KV** (instead of R2, which needs a payment method). Native per-key expiry enforces retention. |
+| Catalogue images | Static assets bundled with the Worker (`/demo/...`); R2 `MEDIA` stays optional |
+| Password hashing | `PBKDF2_ITERATIONS=20000` to fit the 10 ms CPU budget; hashes auto-upgrade on login when you raise it |
+| Queues, D1, Workers AI, cron, Turnstile | all on the free plan |
+
+Free-plan limits to watch: Workers 100k requests/day; D1 daily row read/write caps (queries fail until midnight UTC once exceeded); KV ~1,000 writes/day (each try-on ≈ 2 writes + 2 deletes → roughly 250 try-ons/day). Nothing is billed — when a limit is hit, that operation fails until the daily reset.
+
+When traffic grows: Workers Paid ($5/month) removes most caps; then set `PBKDF2_ITERATIONS=100000` and optionally move photos to R2 (bind `PRIVATE_UPLOADS`; code already supports both).
+
 ## The important one: CPU time
 Workers **Free** allows **10 ms CPU per request** and 100k requests/day. Server-rendering Next.js pages and PBKDF2 password hashing (≈ tens of ms) will exceed 10 ms on some requests, which then fail.
 

@@ -1,5 +1,10 @@
 # Cloudflare deployment guide
 
+## TL;DR (how it is deployed today)
+GitHub → Actions → **Deploy to Cloudflare** → Run workflow. It installs, tests, creates/reuses D1 + KV + Queues (`scripts/cf-bootstrap.mjs`), applies migrations, loads the demo catalogue only into an empty DB, deploys both Workers, sets secrets, then **Live smoke test** runs automatically. Repo secrets needed: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ADMIN_BOOTSTRAP_EMAIL`. Config: `cloudflare.config.ts` (web Worker), `wrangler.d1.jsonc` (D1 commands), `workers/tryon-worker/wrangler.jsonc`.
+
+The manual steps below are the long-form reference.
+
 > Steps marked 💰 may create billable resources or need a paid plan. Steps marked 🔐 need your Cloudflare login. Nothing here has been executed yet.
 
 ## 0. Prerequisites

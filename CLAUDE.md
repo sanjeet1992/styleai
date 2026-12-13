@@ -22,6 +22,7 @@
 - Private photos/results: R2 `PRIVATE_UPLOADS`, keys `users/<id>/…`, never returned to clients, served only via `/api/tryon/:id/result` with an ownership check and `cache-control: private, no-store`.
 - Delete R2 objects before deleting their DB rows.
 - Async Server Components only at page/layout level; nested components receive data as props.
+- Every protected PAGE checks auth itself (`requirePageUser` / `requirePageStaff`). Layout guards alone leak data: layouts and pages render concurrently.
 - Money is integer paise. Timestamps are ISO UTC text.
 
 ## Design system
@@ -36,4 +37,5 @@ Tokens in `app/globals.css`: paper `#f2f3ef`, ink `#1c2452`, haldi `#f1b82d`, mi
 - New try-on vendor → implement `TryOnProvider` in `src/server/ai/tryon-provider.ts`, add a branch in `getTryOnProvider`, add a contract test with a fake `fetch`.
 
 ## Status log
+- 2026-12-13: Deployed to Cloudflare (Workers Free, no card): https://styleai-web.sanjeet-prasad1cpr.workers.dev. Owner rule: no paid resources — photos on KV, PBKDF2 20k. CI + live smoke (`smoke.yml`, runs after every deploy) all green. Deploy = Actions → "Deploy to Cloudflare" → Run workflow.
 - 2026-12-13: Initial build. Backend + UI + tests complete. Verified offline (52 tests, SSR of all routes, Playwright at 360/390/768/1440). Not yet run: `npm install`, `vinext build`, `wrangler dev` (no registry access in build sandbox).

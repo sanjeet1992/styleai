@@ -1,5 +1,15 @@
 # Production readiness report — 13 Dec 2026
 
+## Live status (updated after deployment)
+- **Live:** https://styleai-web.sanjeet-prasad1cpr.workers.dev (Workers Free plan, ₹0)
+- **CI (GitHub Actions, real toolchain):** lint ✅ typecheck ✅ 54 tests ✅ D1 migrations ✅ vinext production build ✅
+- **Live smoke test:** 63/63 checks — every page, catalogue filters, register/login/logout, wishlist, outfits, measurements, size, stylist, photo upload → try-on job (queue) → private result → delete, contact, newsletter, CSRF block, guest redirects, account deletion
+- **Real-browser UI check (Chromium, 390 px + 1440 px):** 23/23 — styled pages, Bodoni font, no JS errors, no overflow, mobile menu, size tool, register form, stylist form
+- Fixed during deployment: package versions, TS 7 vs typescript-eslint, React 19 lint rules, RSC plugin, Cloudflare `cloudflare.config.ts` format + vinext entrypoint, `cloudflare:workers` externalisation, R2 → KV for the free plan, **admin overview page data rendered without a page-level auth check (fixed + regression-checked)**, real 307 redirects via `proxy.ts`
+
+---
+
+
 ## Verdict
 **Code-complete MVP, verified offline. Not yet production-ready** until the "Must do" items below are done. None of them need code rewrites; most are configuration and business setup.
 
