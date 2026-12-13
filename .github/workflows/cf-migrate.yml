@@ -19,8 +19,15 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: vinext compatibility check
         run: npx vinext check || true
+      - name: Converter help
+        run: |
+          npx --yes cf --version || true
+          npx --yes cf migrate --help || true
+          npx vinext init --help || true
       - name: Convert wrangler.jsonc → cloudflare.config.ts
-        run: npx --yes cf migrate --bundler vite 2>&1 | tee /tmp/cf-migrate.log
+        env:
+          CI: "true"
+        run: npx --yes cf migrate --yes 2>&1 || npx --yes cf migrate 2>&1 || true
       - name: Show result
         run: |
           git status --short
