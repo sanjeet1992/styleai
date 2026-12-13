@@ -12,7 +12,7 @@ const ai = safe(raw_ai);
 const account = safe(raw_account);
 const admin = safe(raw_admin);
 
-function photoForm(bytes: Uint8Array = JPEG_BYTES, consent = "true") {
+function photoForm(bytes: Uint8Array<ArrayBuffer> = JPEG_BYTES, consent = "true") {
   const f = new FormData();
   f.set("photo", new File([bytes], "me.jpg", { type: "image/jpeg" }));
   f.set("consent", consent);

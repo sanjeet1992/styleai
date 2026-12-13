@@ -1,0 +1,48 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ],
+    "typeRoots": [
+      "../node_modules/@types"
+    ],
+    "jsx": "react-jsx",
+    "plugins": [],
+    "incremental": false,
+    "paths": {
+      "@/*": [
+        "../src/*"
+      ],
+      "next/link": [
+        "./shims/next/link.tsx"
+      ],
+      "next/navigation": [
+        "./shims/next/navigation.ts"
+      ],
+      "next/headers": [
+        "./shims/next/headers.ts"
+      ],
+      "next/font/google": [
+        "./shims/next/font/google.ts"
+      ],
+      "cloudflare:workers": [
+        "./shims/cf.ts"
+      ]
+    }
+  },
+  "include": [
+    "../app/**/*.ts",
+    "../app/**/*.tsx",
+    "../src/**/*.ts",
+    "../src/**/*.tsx",
+    "../tests/**/*.ts",
+    "../workers/**/*.ts",
+    "../scripts/**/*.ts",
+    "./types/*.d.ts",
+    "../next.config.ts"
+  ],
+  "exclude": [
+    "../node_modules"
+  ]
+}

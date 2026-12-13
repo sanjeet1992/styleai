@@ -16,7 +16,6 @@
     "incremental": true,
     "types": ["@cloudflare/workers-types", "node"],
     "plugins": [{ "name": "next" }],
-    "baseUrl": ".",
     "paths": { "@/*": ["./src/*"] }
   },
   "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", "app/**/*.ts", "app/**/*.tsx", "tests/**/*.ts", "scripts/**/*.ts", "workers/**/*.ts", ".next/types/**/*.ts"],
